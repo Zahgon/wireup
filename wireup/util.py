@@ -20,4 +20,4 @@ def format_name(klass: type | AnyCallable, qualifier: Qualifier | None) -> str:
 
 def qualified(klass: type[Any], qualifier: Qualifier) -> tuple[type[Any], Qualifier]:
     """Build a qualified dependency identifier."""
-    return klass, qualifier
+    pass

@@ -37,11 +37,7 @@ class WireupASGIMiddleware:
 
 def get_request_container() -> ScopedAsyncContainer:
     """Return the Wireup container for the current HTTP/WebSocket request."""
-    msg = "Wireup request container is only available during an active HTTP/WebSocket request."
-    try:
-        return _current_container.get()
-    except LookupError as e:
-        raise WireupError(msg) from e
+    pass
 
 
 inject = inject_from_container_unchecked(get_request_container, hide_annotated_names=True)

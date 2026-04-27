@@ -72,19 +72,17 @@ class BaseContainer:
     @property
     def params(self) -> ConfigStore:
         """Configuration associated with this container."""
-        msg = "Parameters have been renamed to Config. Use `container.config` instead of `container.params`."
-        warnings.warn(msg, FutureWarning, stacklevel=2)
-        return self._registry.parameters
+        pass
 
     @property
     def config(self) -> ConfigStore:
         """Configuration associated with this container."""
-        return self._registry.parameters
+        pass
 
     @property
     def override(self) -> OverrideManager:
         """Override registered container injectables with new values."""
-        return self._override_mgr
+        pass
 
     @overload
     def _synchronous_get(self, klass: type[T], qualifier: Qualifier | None = None) -> T: ...
@@ -101,33 +99,8 @@ class BaseContainer:
         :param klass: Class of the dependency already registered in the container.
         :return: An instance of the requested object. Always returns an existing instance when one is available.
         """
-        obj_id: ContainerObjectIdentifier = klass if qualifier is None else (klass, qualifier)  # type: ignore[assignment]
-
-        if compiled_factory := self._factories.get(obj_id):
-            if compiled_factory.is_async:
-                # If the dependency is async, we cannot call the compiled factory in a synchronous context.
-                # However, if it was already instantiated we can return the cached instance.
-                active_override = self._override_mgr._get_active_override(obj_id)
-                if active_override.found:
-                    return active_override.value  # type:ignore[no-any-return]
-
-                if obj_id in self._global_scope_objects:
-                    return self._global_scope_objects[obj_id]  # type:ignore[no-any-return]
-
-                if self._current_scope_objects is not None and obj_id in self._current_scope_objects:
-                    return self._current_scope_objects[obj_id]  # type:ignore[no-any-return]
-
-                msg = (
-                    f"{klass} is an async dependency and it cannot be created in a synchronous context. "
-                    "Create and use an async container via wireup.create_async_container."
-                )
-                raise WireupError(msg)
-
-            return compiled_factory.factory(self)  # type:ignore[no-any-return]
-
-        raise UnknownServiceRequestedError(klass, qualifier)
+        pass
 
     def _recompile(self) -> None:
         """Update internal container state after registry changes"""
-        self._compiler.compile()
-        self._scoped_compiler.compile(copy_singletons_from=self._compiler)
+        pass

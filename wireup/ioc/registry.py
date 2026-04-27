@@ -184,7 +184,7 @@ class ContainerRegistry:
 
     def _create_sequence_collection_factory(self, klass: Any, qualifiers: list[Qualifier | None]) -> Callable[..., Any]:
         def _factory(**kwargs: Any) -> Any:
-            return tuple(kwargs.values())
+            pass
 
         signature_parameters = []
         for idx, qualifier in enumerate(qualifiers):
@@ -322,16 +322,7 @@ class ContainerRegistry:
             # Create a fake factory that warns and returns the original instance.
             # https://github.com/maldoinc/wireup/commit/00590dc741035a4c7042c5b6fc434ed08e27f5c0
             def compat_fn(raw_type_instance: Any) -> Any:
-                type_name = type_analysis.raw_type.__name__
-                deprecated_msg = (
-                    f"Deprecated: {stringify_type(type_analysis.raw_type)} was registered as optional "
-                    f"and retrieving it via container.get({type_name}) is deprecated. "
-                    f"Please use container.get({type_name} | None) or container.get(Optional[{type_name}]) instead."
-                )
-
-                warnings.warn(deprecated_msg, DeprecationWarning, stacklevel=4)
-
-                return raw_type_instance
+                pass
 
             compat_fn.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
                 parameters=[

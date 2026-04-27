@@ -66,7 +66,7 @@ class ConfigStore:
             return self.__cache[val]
 
         def replace_param(match: Match[str]) -> str:
-            return str(self.__get_value_from_name(match.group(1)))
+            pass
 
         # Accept anything here as we don't impose any rules on dict keys
         res = re.sub(r"\${(.*?)}", replace_param, val, flags=re.DOTALL)

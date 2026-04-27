@@ -203,7 +203,7 @@ def hide_annotated_names(func: AnyCallable) -> None:
 
 def is_wireup_injected(target: Any) -> bool:
     """Return True if the callable has been wrapped by Wireup injection."""
-    return hasattr(target, "__wireup_generated_code__")
+    pass
 
 
 def get_inject_annotated_parameters(target: AnyCallable) -> dict[str, AnnotatedParameter]:
@@ -239,18 +239,7 @@ def get_inject_annotated_parameters(target: AnyCallable) -> dict[str, AnnotatedP
 def get_valid_injection_annotated_parameters(
     container: BaseContainer, target: AnyCallable
 ) -> dict[str, AnnotatedParameter]:
-    names_to_inject = get_inject_annotated_parameters(target)
-
-    for name, parameter in names_to_inject.items():
-        assert_dependency_exists(
-            parameters=container._registry.parameters,
-            is_type_with_qualifier_known=container._registry.is_type_with_qualifier_known,
-            parameter=parameter,
-            target=target,
-            name=name,
-        )
-
-    return names_to_inject
+    pass
 
 
 def injection_requires_scope(names_to_inject: dict[str, AnnotatedParameter], container: BaseContainer) -> bool:

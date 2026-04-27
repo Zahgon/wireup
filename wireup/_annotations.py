@@ -67,7 +67,7 @@ def Inject(  # noqa: N802
     with contextlib.suppress(ModuleNotFoundError):
 
         def _inner() -> InjectableType:
-            return res
+            pass
 
         # This will act as a flag so that wireup knows this dependency belongs to it.
         _inner.__is_wireup_depends__ = True  # type: ignore[attr-defined]
@@ -190,12 +190,7 @@ def service(
 
     DEPRECATED: Use @injectable instead.
     """
-    warnings.warn(
-        "The @service decorator is deprecated and will be removed in a future version. Use @injectable instead.",
-        FutureWarning,
-        stacklevel=2,
-    )
-    return injectable(obj, qualifier=qualifier, lifetime=lifetime)  # type:ignore[reportReturnType, unused-ignore]
+    pass
 
 
 def abstract(cls: type[T]) -> type[T]:
@@ -206,17 +201,4 @@ def abstract(cls: type[T]) -> type[T]:
     See the documentation for more details:
     https://maldoinc.github.io/wireup/latest/interfaces/
     """
-    cls.__wireup_registration__ = AbstractDeclaration(cls)  # type: ignore[attr-defined]
-
-    warnings.warn(
-        (
-            f"Deprecated: Using @abstract on {stringify_type(cls)}. "
-            f"Remove the @abstract decorator and "
-            f"annotate concrete implementations with `@injectable(as_type={cls.__name__})` instead. "
-            "See https://maldoinc.github.io/wireup/latest/interfaces/."
-        ),
-        FutureWarning,
-        stacklevel=2,
-    )
-
-    return cls
+    pass

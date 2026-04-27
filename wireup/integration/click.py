@@ -4,12 +4,7 @@ from wireup import SyncContainer, inject_from_container
 
 
 def _inject_commands(container: SyncContainer, group: Group) -> None:
-    for command in group.commands.values():
-        if fn := command.callback:
-            command.callback = inject_from_container(container)(fn)
-
-        if isinstance(command, Group):
-            _inject_commands(container, command)
+    pass
 
 
 def setup(container: SyncContainer, command: Group) -> None:
@@ -17,10 +12,9 @@ def setup(container: SyncContainer, command: Group) -> None:
 
     :command: The Click command group to inject dependencies into
     """
-    _inject_commands(container, command)
-    command.wireup_container = container  # type: ignore[reportAttributeAccessIssue]
+    pass
 
 
 def get_app_container(app: Group) -> SyncContainer:
     """Retrieve the Wireup container associated with a Click command group."""
-    return app.wireup_container  # type: ignore[reportAttributeAccessIssue]
+    pass

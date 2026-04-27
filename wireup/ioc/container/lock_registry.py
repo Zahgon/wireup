@@ -12,8 +12,4 @@ class LockRegistry:
         self._scoped_locks: dict[object, asyncio.Lock | threading.Lock] = {}
 
     def get_lock(self, key: object, *, needs_async_lock: bool) -> asyncio.Lock | threading.Lock:
-        with self._global_lock:
-            if key not in self._scoped_locks:
-                self._scoped_locks[key] = asyncio.Lock() if needs_async_lock else threading.Lock()
-
-            return self._scoped_locks[key]
+        pass

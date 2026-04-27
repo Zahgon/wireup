@@ -21,15 +21,13 @@ request_container: ContextVar[ScopedAsyncContainer] = ContextVar("wireup_scoped_
 @injectable(lifetime="scoped")
 def request_factory() -> Request:
     """Provide the current request as a dependency."""
-    msg = "Request in Wireup is only available during a request."
-    raise WireupError(msg)
+    pass
 
 
 @injectable(lifetime="scoped")
 def websocket_factory() -> WebSocket:
     """Provide the current WebSocket as a dependency."""
-    msg = "WebSocket in Wireup is only available in a websocket connection."
-    raise WireupError(msg)
+    pass
 
 
 class WireupAsgiMiddleware:
@@ -56,16 +54,7 @@ class WireupAsgiMiddleware:
 
 
 def _update_lifespan(app: Starlette) -> None:
-    old_lifespan = app.router.lifespan_context
-
-    @contextlib.asynccontextmanager
-    async def lifespan(app: Starlette) -> AsyncIterator[Any]:
-        async with old_lifespan(app) as state:
-            yield state
-
-        await get_app_container(app).close()
-
-    app.router.lifespan_context = lifespan
+    pass
 
 
 def setup(container: AsyncContainer, app: Starlette) -> None:
@@ -75,11 +64,7 @@ def setup(container: AsyncContainer, app: Starlette) -> None:
     on application shutdown. Note, for this to work correctly, there should be no more middleware added after the call
     to this function.
     """
-
-    _update_lifespan(app)
-    app.state.wireup_container = container
-    app.add_middleware(WireupAsgiMiddleware)
-    _expose_wireup_task(container)
+    pass
 
 
 def get_app_container(app: Starlette) -> AsyncContainer:
@@ -88,7 +73,7 @@ def get_app_container(app: Starlette) -> AsyncContainer:
     This is the instance created via `wireup.create_async_container`.
     Use this when you need the container outside of the request context lifecycle.
     """
-    return app.state.wireup_container
+    pass
 
 
 def get_request_container() -> ScopedAsyncContainer:
@@ -97,21 +82,7 @@ def get_request_container() -> ScopedAsyncContainer:
     This is what you almost always want.It has all the information the app container has in addition
     to data specific to the current request.
     """
-    try:
-        return request_container.get()
-    except (LookupError, AttributeError) as e:
-        msg = (
-            "Wireup request container is unavailable in the current execution context.\n"
-            "Common causes:\n"
-            "1) The code is running outside an active HTTP/WebSocket request lifecycle.\n"
-            "2) The call ran before Wireup middleware created the scoped container "
-            "(middleware ordering issue). Ensure Wireup middleware runs outermost.\n"
-            "3) FastAPI requires `setup(..., middleware_mode=True)` for `get_request_container()`.\n"
-            "4) In FastAPI, middleware-backed request containers are HTTP-only; WebSocket handlers do not have one.\n"
-            "Prefer `Injected[...]` for handler/service dependencies. Use `get_app_container(app)` outside request "
-            "scope."
-        )
-        raise WireupError(msg) from e
+    pass
 
 
 @injectable
@@ -136,14 +107,4 @@ dependency injection and use `Injected[T]` or `Annotated[T, Inject()]` to specif
 
 
 def _expose_wireup_task(container: AsyncContainer) -> None:
-    if container._registry.is_type_with_qualifier_known(WireupTask, None):
-        return
-
-    # Keep the old behavior for WireupTask where it was exposed
-    # without adding the integration in injectables.
-    # Cannot properly raise a deprecation notice here but this is deprecated
-    # and marked for removal.
-    def wireup_task_factory() -> WireupTask:
-        return WireupTask(container)
-
-    container._registry.extend(impls=[InjectableDeclaration(wireup_task_factory, as_type=WireupTask)])
+    pass

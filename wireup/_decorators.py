@@ -26,12 +26,7 @@ R = TypeVar("R")
 
 
 def _ensure_sync_container_target_is_sync(target: Callable[..., object]) -> None:
-    if inspect.iscoroutinefunction(target) or inspect.isasyncgenfunction(target):
-        msg = (
-            "Sync container cannot perform injection on async targets. "
-            "Create an async container via wireup.create_async_container."
-        )
-        raise WireupError(msg)
+    pass
 
 
 def inject_from_container_unchecked(
@@ -44,14 +39,7 @@ def inject_from_container_unchecked(
     instance."""
 
     def _decorator(target: Callable[P, R]) -> Callable[..., R]:
-        return inject_from_container_util(
-            target=target,
-            names_to_inject=get_inject_annotated_parameters(target),
-            container=None,
-            scoped_container_supplier=scoped_container_supplier,
-            context_creator=None,
-            hide_annotated_names=hide_annotated_names,
-        )
+        pass
 
     return _decorator
 
@@ -77,21 +65,7 @@ def inject_from_container(
     :param hide_annotated_names: If True, the parameters annotated with Wireup annotations will be removed from the
         signature of the decorated function.
     """
-
-    def _decorator(target: Callable[P, R]) -> Callable[..., R]:
-        if isinstance(container, SyncContainer):
-            _ensure_sync_container_target_is_sync(target)
-
-        return inject_from_container_util(
-            target=target,
-            names_to_inject=get_valid_injection_annotated_parameters(container, target),
-            container=container,
-            scoped_container_supplier=scoped_container_supplier,
-            context_creator=_context_creator,
-            hide_annotated_names=hide_annotated_names,
-        )
-
-    return _decorator
+    pass
 
 
 def inject_from_container_util(  # noqa: PLR0913

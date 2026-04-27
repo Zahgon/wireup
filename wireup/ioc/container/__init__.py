@@ -49,121 +49,14 @@ def _create_container(  # noqa: PLR0913
         See: https://maldoinc.github.io/wireup/latest/lifetimes_and_scopes/#concurrent-access
     :raises WireupError: Raised if the dependencies cannot be fully resolved.
     """
-
-    if parameters is not None:
-        msg = "Parameters have been renamed to Config. Pass your configuration to the config parameter."
-        warnings.warn(msg, FutureWarning, stacklevel=2)
-
-        if config is not None:
-            msg = (
-                "Passing both 'parameters' and 'config' is not supported. "
-                "Please use only 'config' as 'parameters' is deprecated."
-            )
-            raise WireupError(msg)
-
-    if services or service_modules:
-        msg = (
-            "Services have been renamed to Injectables. Pass your injectables or modules containing injectables  "
-            "to the injectables."
-        )
-        warnings.warn(msg, FutureWarning, stacklevel=2)
-
-        if injectables:
-            msg = (
-                "Passing both 'injectables' and 'services'/'service_modules' is not supported. "
-                "Please use only injectables as 'services'/'service_modules' is deprecated."
-            )
-            raise WireupError(msg)
-
-    if injectables:
-        injectable_definitions: list[Any] = []
-        injectable_modules: list[ModuleType] = []
-
-        for injectable in injectables:
-            if isinstance(injectable, ModuleType):
-                injectable_modules.append(injectable)
-            else:
-                injectable_definitions.append(injectable)
-
-        abstracts, impls = _merge_definitions(injectable_modules, injectable_definitions)
-    else:
-        abstracts, impls = _merge_definitions(service_modules, services)
-
-    container = None
-
-    # Always create a simple factory that returns the container instance in order to also expose itself as an injectable
-    def _container_factory() -> _ContainerT:
-        return container  # type:ignore[return-value]
-
-    def _scoped_container_factory() -> _ContainerT:
-        msg = "Scoped Container Self Injection Failed. This should not happen"
-        raise WireupError(msg)
-
-    impls.append(InjectableDeclaration(_container_factory, as_type=klass))
-    impls.append(
-        InjectableDeclaration(
-            _scoped_container_factory,
-            lifetime="scoped",
-            as_type=ScopedAsyncContainer if klass is AsyncContainer else ScopedSyncContainer,
-        )
-    )
-
-    registry = ContainerRegistry(config=ConfigStore(parameters or config), abstracts=abstracts, impls=impls)
-    # The container uses a dual-compiler optimization strategy:
-    # 1. The singleton compiler generates optimized factories for singleton dependencies
-    #    and throws errors if scoped dependencies are accessed outside a scope.
-    # 2. The scoped compiler handles dependencies that require request/scope isolation.
-    #
-    # When entering/exiting scopes, the container switches between these compilers.
-    # This eliminates the need to check lifetime rules at runtime.
-    singleton_compiler = FactoryCompiler(registry, is_scoped_container=False)
-    scoped_compiler = FactoryCompiler(
-        registry, is_scoped_container=True, concurrent_scoped_access=concurrent_scoped_access
-    )
-    singleton_compiler.compile()
-    scoped_compiler.compile(copy_singletons_from=singleton_compiler)
-
-    override_manager = OverrideManager(registry.is_type_with_qualifier_known, singleton_compiler, scoped_compiler)
-    container = klass(
-        registry=registry,
-        factory_compiler=singleton_compiler,
-        scoped_compiler=scoped_compiler,
-        global_scope_objects={},
-        global_scope_exit_stack=[],
-        override_manager=override_manager,
-        concurrent_scoped_access=concurrent_scoped_access,
-    )
-    registry.on_change = container._recompile
-
-    return container
+    pass
 
 
 def _merge_definitions(
     service_modules: Iterable[ModuleType] | None = None,
     services: Iterable[Any] | None = None,
 ) -> tuple[list[AbstractDeclaration], list[InjectableDeclaration]]:
-    abstracts: list[AbstractDeclaration] = []
-    impls: list[InjectableDeclaration] = []
-
-    if services:
-        for service in services:
-            if not hasattr(service, "__wireup_registration__"):
-                msg = f"Injectable {service} is not decorated with @abstract or @injectable."
-                raise WireupError(msg)
-
-            reg: AbstractDeclaration | InjectableDeclaration = service.__wireup_registration__
-
-            if isinstance(reg, AbstractDeclaration):
-                abstracts.append(reg)
-            else:
-                impls.append(reg)
-
-    if service_modules:
-        discovered_abstracts, discovered_services = discover_wireup_registrations(service_modules)
-        abstracts.extend(discovered_abstracts)
-        impls.extend(discovered_services)
-
-    return abstracts, impls
+    pass
 
 
 def create_sync_container(  # noqa: PLR0913
@@ -195,15 +88,7 @@ def create_sync_container(  # noqa: PLR0913
         See: https://maldoinc.github.io/wireup/latest/lifetimes_and_scopes/#concurrent-access
     :raises WireupError: Raised if the dependencies cannot be fully resolved.
     """
-    return _create_container(
-        SyncContainer,
-        service_modules=service_modules,
-        services=services,
-        parameters=parameters,
-        config=config,
-        injectables=injectables,
-        concurrent_scoped_access=concurrent_scoped_access,
-    )
+    pass
 
 
 def create_async_container(  # noqa: PLR0913
@@ -235,12 +120,4 @@ def create_async_container(  # noqa: PLR0913
         See: https://maldoinc.github.io/wireup/latest/lifetimes_and_scopes/#concurrent-access
     :raises WireupError: Raised if the dependencies cannot be fully resolved.
     """
-    return _create_container(
-        AsyncContainer,
-        service_modules=service_modules,
-        services=services,
-        parameters=parameters,
-        config=config,
-        injectables=injectables,
-        concurrent_scoped_access=concurrent_scoped_access,
-    )
+    pass

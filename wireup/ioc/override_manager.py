@@ -52,10 +52,7 @@ class OverrideManager:
         *,
         is_async: bool = False,
     ) -> None:
-        compiler.factories[obj_id] = CompiledFactory(
-            factory=new,
-            is_async=is_async,
-        )
+        pass
 
     def _compiler_restore_obj_id(
         self,
@@ -75,45 +72,7 @@ class OverrideManager:
         with the qualifier parameter set to a value.
         :param new: The new object to be injected instead of `target`.
         """
-        if not self.__is_valid_override(target, qualifier):
-            raise UnknownOverrideRequestedError(klass=target, qualifier=qualifier)
-
-        obj_id = get_container_object_id(target, qualifier)
-
-        self._original_factories[obj_id].append(
-            _OverrideFrame(
-                new_value=new,
-                original_factory=self._factory_compiler.factories[obj_id],
-                original_scoped_factory=self._scoped_factory_compiler.factories[obj_id],
-            )
-        )
-
-        override_frame = self._original_factories[obj_id][-1]
-        # When determining the is_async flag check both the singleton and scoped compilers.
-        # For scoped lifetimes the singleton compiler has erroring stub factories which are always sync
-        # in which case we need to consult the scoped compiler which has the real factories.
-        is_async = override_frame.original_factory.is_async or override_frame.original_scoped_factory.is_async
-
-        async def async_override_factory(_container: Any) -> Any:
-            return new
-
-        def override_factory(_container: Any) -> Any:
-            return new
-
-        factory = async_override_factory if is_async else override_factory
-
-        self._compiler_override_obj_id(
-            obj_id=obj_id,
-            compiler=self._factory_compiler,
-            new=factory,
-            is_async=is_async,
-        )
-        self._compiler_override_obj_id(
-            obj_id=obj_id,
-            compiler=self._scoped_factory_compiler,
-            new=factory,
-            is_async=is_async,
-        )
+        pass
 
     def _restore_factory_methods(self, target: type, qualifier: Qualifier | None) -> None:
         """Restore original factory methods after override is removed."""
@@ -137,11 +96,7 @@ class OverrideManager:
 
     def _get_active_override(self, container_object_identifier: ContainerObjectIdentifier) -> _GetActiveOverrideResult:
         """Get current active override or None if not found."""
-        if container_object_identifier not in self._original_factories:
-            return _GetActiveOverrideResult(found=False, value=None)
-
-        value = self._original_factories[container_object_identifier][-1].new_value
-        return _GetActiveOverrideResult(found=True, value=value)
+        pass
 
     def delete(self, target: type, qualifier: Qualifier | None = None) -> None:
         """Clear active override for the `target` injectable."""
@@ -152,13 +107,7 @@ class OverrideManager:
 
     def clear(self) -> None:
         """Clear active injectable overrides."""
-        for key in self._original_factories:
-            if self._original_factories[key]:
-                # Keep original factory only, pop all remaining overrides
-                self._original_factories[key] = self._original_factories[key][:1]
-                self._factory_compiler.factories[key] = self._original_factories[key][-1].original_factory
-                self._scoped_factory_compiler.factories[key] = self._original_factories[key][-1].original_scoped_factory
-        self._original_factories.clear()
+        pass
 
     @contextmanager
     def injectable(self, target: type, new: Any, qualifier: Qualifier | None = None) -> Iterator[None]:
@@ -180,13 +129,7 @@ class OverrideManager:
     @contextmanager
     def injectables(self, overrides: list[InjectableOverride]) -> Iterator[None]:
         """Override a number of injectables with new for the duration of the context manager."""
-        try:
-            for override in overrides:
-                self.set(override.target, override.new, override.qualifier)
-            yield
-        finally:
-            for override in overrides:
-                self.delete(override.target, override.qualifier)
+        pass
 
     @contextmanager
     def service(self, target: type, new: Any, qualifier: Qualifier | None = None) -> Iterator[None]:
@@ -199,21 +142,9 @@ class OverrideManager:
         with the qualifier parameter set to a value.
         :param new: The new object to be injected instead of `target`.
         """
-        warnings.warn(
-            "Services are now called Injectables. Use container.override.injectable() instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-        with self.injectable(target, new, qualifier):
-            yield
+        pass
 
     @contextmanager
     def services(self, overrides: list[InjectableOverride]) -> Iterator[None]:
         """Override a number of injectables with new for the duration of the context manager."""
-        warnings.warn(
-            "Services are now called Injectables. Use container.override.injectables() instead.",
-            FutureWarning,
-            stacklevel=2,
-        )
-        with self.injectables(overrides):
-            yield
+        pass
